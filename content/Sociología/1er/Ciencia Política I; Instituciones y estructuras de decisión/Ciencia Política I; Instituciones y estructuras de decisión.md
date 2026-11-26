@@ -18,8 +18,14 @@ Profesorado:
 4. [x] [[4.1 Democracia y conceptos relacionados|Democracia y conceptos relacionados]].
 5. [x] [[5.1 El Estado liberal-democrático|El Estado liberal-democrático]].
 6. [ ] [[6.1 La distribución territorial del poder|La distribución territorial del poder]].
+	1. [ ] [[6.2 Las administraciones públicas|Las administraciones públicas]].
 7. [ ] La distribución territorial del poder: estados unitarios y estados compuestos.
 8. [ ] La distribución funcional del poder: ejecutivos, administraciones públicas.
 9. [ ] La distribución funcional del poder: parlamentos.
 10. [ ] La distribución funcional del poder: tribunales y jueces.
 11. [ ] El futuro del Estado.
+
+# ¿De qué va nuestra asignatura?
+
+1. Por una parte, se trata de una historia del Estado.
+2. Por otra, se trata de un análisis actual del funcionamiento del Estado.

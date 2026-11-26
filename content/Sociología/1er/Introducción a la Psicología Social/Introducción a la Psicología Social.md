@@ -2,6 +2,8 @@
 Profesorado:
   - José Luis Álvaro Estramiana
   - Miryam Rodríguez Monter
+status: open
+dateModified: 2026-11-25T01:11:46.569+01:00
 ---
 > [!cite] Teorema de William I. Thomas.
 > Si las personas definen las situaciones como reales, éstas son reales en sus consecuencias.
@@ -32,3 +34,5 @@ Profesorado:
 	1. [[6.1 La cognición social|La cognición social]].
 7. Emociones.
 	1. [[7.1 La Psicología Social de las emociones|La Psicología Social de las emociones]].
+8. Perspectivas sociológicas de la psicología social.
+	1. [[8.1 Perspectivas sociológicas en psicología social|Perspectivas sociológicas en psicología social]].

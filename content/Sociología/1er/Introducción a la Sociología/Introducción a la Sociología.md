@@ -21,4 +21,8 @@ Profesorado: Juan Morales
 	7. [[2.7 La sociedad del riegso. Ulbrich Beck|La sociedad del riegso. Ulbrich Beck]].
 3. ¿Qué hacen los sociólogos?
 	1. [[3.1 Teoría general de Pierre Bourdieu|Teoría general de Pierre Bourdieu]].
-	2. 
+	2. [[3.2 Análisis del contenido y discurso|Análisis del contenido y discurso]].
+	3. [[3.3 Rastreo de procesos como herramienta de investigación|Rastreo de procesos como herramienta de investigación]].
+4. ¿Para que sirve la sociología?
+	1. [[4.1 Los campos profesionales de la sociología|Los campos profesionales de la sociología]].
+	2. [[4.2 Propuestas sociológicas de Bernard Lahire y François Dubet|Propuestas sociológicas de Bernard Lahire y François Dubet]].
