@@ -17,7 +17,7 @@ Profesorado: Juan Morales
 	3. [[2.3 La sociología como ciencia histórico comprensiva. Max Weber|La sociología como ciencia histórico comprensiva. Max Weber]].
 	4. [[2.4 La modernidad líquida. Vida cotidiana, vínculos sociales, y el pensar sociológicamente. Zygmunt Bauman|La modernidad líquida. Vida cotidiana, vínculos sociales, y el pensar sociológicamente. Zygmunt Bauman]].
 	5. [[2.5 La vida urbana en el capitalismo global. Saskia Sassen|La vida urbana en el capitalismo global. Saskia Sassen]].
-	6. [[2.6 Imaginación sociológica y estructuras de poder. Charles Wright Mills|Imaginación sociológica y estructuras de poder. Charles Wright Mills]].
+	6. [[2.6 Imaginación sociológica y estructuras de poder|Imaginación sociológica y estructuras de poder. Charles Wright Mills]].
 	7. [[2.7 La sociedad del riegso. Ulbrich Beck|La sociedad del riegso. Ulbrich Beck]].
 3. ¿Qué hacen los sociólogos?
 	1. [[3.1 Teoría general de Pierre Bourdieu|Teoría general de Pierre Bourdieu]].

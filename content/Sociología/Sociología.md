@@ -4,3 +4,5 @@
 | **13:00 - 15:00** | [[Economía Política I]]          | [[Introducción a la Sociología]]        | [[Introducción a la Psicología Social]]                | [[Ciencia Política I; Instituciones y estructuras de decisión\|Ciencia Política I]] | [[Ciencia Política I; Instituciones y estructuras de decisión\|Ciencia Política I]] |
 
 Revista Española de Investigaciones Sociológicas, Revista Internacional de Sociología, Revista Española de Sociología.
+
+![[Repaso clave-valor.html]]

@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<!--
+### PROMPT ORIGINAL: ###
+Estoy pensando... podrías crear un programa web para hacerme repasar para la universidad? A veces me cuesta enlazar claves con valores, por lo que se me ha ocurrido que podrías crear un programa web con HTML, CSS, y JavaScript en el que se presenta una clave y doy un valor.
+
+Toda la información de claves y valores debe estar enmarcado en un JSON, que le JavaScript de la página lee y presenta.
+
+Debe de haber varias modalidades de repaso:
+
+1. Repaso por general: se hay claves de todas las asignaturas.
+2. Repaso por asignatura: solo hay claves de la asignatura seleccionada.
+3. Repaso de las materias dadas hoy: solo hay claves de las materias del día seleccionado.
+   1. Debe incluirse un modo en el que aparecen todo tipo de preguntas, pero aparecen con mayor frecuencia las relativas al día de hoy.
+4. Repaso de respuestas fallidas: por si se diese el caso.
+
+
+Ten en cuenta estos criterios para saber con qué información debe contar el JSON.
+
+Y debe de haber 2 tipos de respuestas posibles:
+
+1. Respuesta cerrada: tipo test, entre X opciones (que X pueda ser ampliado todo lo que se quiera).
+2. Respuesta abierta: el usuario introduce el valor correcto.
+
+
+Te pongo varios ejemplos de clave y valor:
+
+Revolución francesa: 1789.
+Estado absoluto: Thomas Hobbes, Nicolás Maquiavelo...
+
+Vas creando el programa y luego te paso mis apuntes? Te has quedado con alguna duda?
+
+### SEGUNDO PROMPT: ###
+Muy bien. Podrías añadir otro nuevo tipo alternativo al tipo test? Van saliendo valores, y el que se examina tiene que decir si son verdaderas o falsas. No puede ir para atrás ni ver el siguiente valor, y solo se muestra una opción a la vez. Si dice que la que es falsa es falsa, sale el siguiente valor. Si sale el valor correcto y acierta, entonces se cambia de pregunta. Si sale el valor correcto y falla, entonces cuenta como un error. Se deben de dar X opciones, número ajustable, al igual que en el tipo test. Te puedes imaginar este sistema como uno similar al que hay en Tinder. Podrías implementarlo?
+
+### TERCER PROMPT: ###
+Perfecto. Si se selecciona un tema, podrías crear un subselector de temas? Es decir, que el usuario pueda decidir qué temas entrenar.
+
+También podrías revisar las preguntas que están hechas? Actualmente, me gusta cómo están planteadas, pero 184 me saben a poco. En general, por cada sentencia, por cada enunciado, creo que podrías llegar a extraer una clave y un valor. Si no estás seguro de poder hacerlo, no pasa nada, no es una regla absoluta.
+ -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repaso clave → valor</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#2f5d8a;--act:#fff;--ok:#2e7d4f;--ko:#b3392f;--bd:#dcdad2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16171a;--card:#212328;--tx:#ececea;--mut:#9a9a94;--ac:#7fb0e0;--act:#10151b;--ok:#6cc58f;--ko:#ef7f74;--bd:#363840}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16171a;--card:#212328;--tx:#ececea;--mut:#9a9a94;--ac:#7fb0e0;--act:#10151b;--ok:#6cc58f;--ko:#ef7f74;--bd:#363840}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:.8rem;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+label:first-child{margin-top:0}
+select,input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:220px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px}
+button.p{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:600}
+button.big{width:100%;margin-top:16px;padding:12px}
+.hide{display:none!important}
+.q{font-size:1.5rem;font-weight:650;margin:6px 0 4px}
+.meta{color:var(--mut);font-size:.82rem;display:flex;justify-content:space-between}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts button{text-align:left;padding:12px 14px}
+.opts button.ok,.fb.ok{border-color:var(--ok);color:var(--ok)}
+.opts button.ko,.fb.ko{border-color:var(--ko);color:var(--ko)}
+.fb{margin-top:14px;padding:10px 12px;border:1px solid;border-radius:10px}
+.fb b{color:var(--tx)}
+.bar{height:6px;background:var(--bd);border-radius:6px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac)}
+.small{font-size:.85rem;color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.vfc{font-size:1.25rem;font-weight:600;text-align:center;padding:36px 16px;border:2px solid var(--bd);border-radius:14px;margin:8px 0 12px;background:var(--bg);min-height:120px;display:flex;align-items:center;justify-content:center}.vfc.ok{border-color:var(--ok)}.vfc.ko{border-color:var(--ko)}#vfBox button{padding:14px}
+.tm{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--tx);margin:0;padding:6px 10px;border:1px solid var(--bd);border-radius:999px}.chip input{width:auto}
+#jmsg{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>🧠 Repaso clave → valor</h1><p class="sub" id="info"></p></div><button id="theme" title="Tema">◐</button></div>
+
+<section id="setup">
+ <div class="card">
+  <label for="modo">Modalidad</label>
+  <select id="modo">
+   <option value="general">Repaso general (todas las asignaturas)</option>
+   <option value="asig">Repaso por asignatura</option>
+   <option value="dia">Materias de un día</option>
+   <option value="mixto">Mixto, con más peso a un día</option>
+   <option value="fallos">Respuestas falladas</option>
+  </select>
+  <div id="boxAsig" class="hide"><label for="asig">Asignatura</label><select id="asig"></select></div>
+  <div id="boxTemas" class="hide"><label>Temas a entrenar</label><div id="temas" class="tm"></div><div class="small"><a href="#" id="tAll">Todos</a> · <a href="#" id="tNone">Ninguno</a></div></div>
+  <div id="boxDia" class="hide"><label for="dia">Día</label><input type="date" id="dia"></div>
+  <div class="row">
+   <div><label for="tipo">Tipo de respuesta</label><select id="tipo"><option value="test">Test (opciones)</option><option value="vf">Verdadero / falso (una a una)</option><option value="abierta">Abierta (escribir)</option></select></div>
+   <div id="boxN"><label for="nopc">Nº de opciones</label><input type="number" id="nopc" min="2" max="12" value="4"></div>
+  </div>
+  <p class="small" id="cnt" style="margin:16px 0 0;text-align:center"></p>
+  <button class="p big" id="go" style="margin-top:8px">Empezar</button>
+  <p class="small" id="msg"></p>
+ </div>
+
+ <details class="card">
+  <summary>Mis apuntes (JSON)</summary>
+  <p class="small">Cada elemento: <code>asignatura</code>, <code>fecha</code> (AAAA-MM-DD), <code>clave</code>, <code>valor</code> (lista de respuestas válidas) y, si quieres, <code>distractores</code> (opciones falsas para el test).</p>
+  <textarea id="json" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px">
+   <button class="p" id="save">Guardar</button>
+   <button id="reset">Restaurar ejemplo</button>
+  </div>
+  <button id="dup" style="width:100%;margin-top:10px">Buscar respuestas repetidas entre claves</button>
+  <label for="file">O cargar un archivo .json</label>
+  <input type="file" id="file" accept=".json,application/json">
+  <p class="small" id="jmsg"></p>
+ </details>
+</section>
+
+<section id="quiz" class="hide">
+ <div class="card">
+  <div class="meta"><span id="qinfo"></span><span id="score"></span></div>
+  <div class="bar"><i id="prog" style="width:0"></i></div>
+  <div class="q" id="clave"></div>
+  <div id="opts" class="opts"></div>
+  <div id="vfBox" class="hide"><div class="small" id="vfN"></div><div id="vfCard" class="vfc"></div><div class="row"><button id="vfNo">✗ Falso</button><button id="vfYes" class="p">✓ Verdadero</button></div></div>
+  <div id="openBox" class="hide"><input id="resp" autocomplete="off" placeholder="Tu respuesta…"><button class="p big" id="check">Comprobar</button></div>
+  <div id="fb" class="fb hide"></div>
+  <button class="p big hide" id="next">Siguiente</button>
+ </div>
+ <button id="stop">Terminar repaso</button>
+</section>
+
+<section id="end" class="hide"><div class="card"><h1 id="endT"></h1><p id="endP"></p><button class="p big" id="back">Volver al inicio</button></div></section>
+</main>
+
+<script type="application/json" id="data">
+{"sesiones":[
+{"asignatura":"Ciencia Política","tema":"1.1 Introducción","fecha":"2026-11-16","items":[
+["Año de nacimiento de la Asociación Internacional de Ciencia Política (AICP)", "1949"],
+["Organismo del que depende la AICP", "UNESCO"],
+["Hecho que causa el segundo momento clave de la Ciencia Política", "El final de la 2ª Guerra Mundial"],
+["Año de la facultad de Ciencia Política en España", "1943"],
+["Año en que la Ciencia Política gana relevancia «real» en España", "1971"],
+["Politics", "Juego político diario, alianzas y conflictos (politiqueo)"],
+["Polity", "Arquitectura institucional (configuración política)"],
+["Public policy", "Política pública o acción política (política sanitaria, edictos)"],
+["Concepción maquiavélica de la política", "Conflictiva: se puede sacrificar la ética"],
+["Concepción aristotélica de la política", "Cooperativa: nos hace humanos mediante la palabra y la deliberación"],
+["Legitimidad weberiana", "Tradicional", "Carismática", "Legal-racional"],
+["Legitimidad weberiana basada en la costumbre (iglesia, monarquía)", "Tradicional"],
+["Legitimidad weberiana basada en un líder (ej. Hitler)", "Carismática"],
+["Legitimidad basada en procedimientos, con independencia del resultado", "Legal-racional"],
+["Legitimidad por cumplir lo comprometido (accountability), añadida después de Weber", "De rendimiento"],
+["Legitimidades que se conceden a priori", "Tradicional y carismática"],
+["Poder + legitimidad =", "Autoridad"],
+["Autor de la teoría del ciclo de los sistemas políticos", "David Easton"],
+["Input (insumo)", "Demandas que entran al sistema (ej. manifestaciones por la ley de eutanasia)"],
+["Caja negra", "Opaca, sin acceso: no tomamos la decisión"],
+["Output", "Salida o reacción (ej. se aprueba la ley)"],
+["Outcome", "Impacto real de la normativa (puede ser defectuoso)"],
+["Feedback", "Información retornada que vuelve a los insumos"],
+["Autor del pluralismo", "Robert Dahl"],
+["Autor de la Teoría general de sistemas", "Ludwig von Bertalanffy"]]},
+{"asignatura":"Ciencia Política","tema":"2.1 Formas preestatales","fecha":"2026-11-18","items":[
+["Años de existencia del homo sapiens en la escala de un año", "150.000"],
+["Vida del Estado si el homo sapiens fuese un año", "Menos de 24 horas"],
+["Hace cuánto se pasó a comunidades sedentarias (agricultura)", "Unos 10.000 años"],
+["Motor del cambio político según Durkheim", "División social del trabajo"],
+["Motor del cambio político según Marx", "La economía (modo de producción)"],
+["Motor del cambio político según Weber y Parsons", "Evolución de los medios de dominación"],
+["Gumplowicz y Spencer", "Darwinismo social"],
+["Criterios de clasificación de estructuras políticas", "Diferenciación institucional de la política y legitimidad de la violencia"],
+["Tipo ideal (Weber)", "Construcción conceptual que exagera unilateralmente elementos de la realidad"],
+["Sociedades tribales o prepolíticas", "Grado mínimo en ambas dimensiones; igualitarias"],
+["Porcentaje con derechos políticos en Atenas", "20 %"],
+["Imperio clientelar", "Respeta instituciones, religiones y autoridades locales"],
+["Imperio burocrático-territorial", "Impone leyes, administración, religión e idioma"],
+["Poliarquías feudales", "Múltiples centros de poder militar unidos por pactos de auxilio recíproco"],
+["Única organización centralizada superviviente a la caída de Roma", "La Iglesia"],
+["Estamentos de las monarquías estamentales", "Nobleza, clero y ciudades (burguesía)"],
+["Qué deja de ser el rey en las monarquías estamentales", "Un primus inter pares"]]},
+{"asignatura":"Ciencia Política","tema":"2.2 Estado absoluto","fecha":"2026-11-20","items":[
+["Dos ejes de todas las sociedades políticas", "Profesionalización de la política y monopolio de la violencia"],
+["Siglos en que nace el Estado en Europa", "XV y XVI"],
+["Ideólogos del Estado absoluto", "Jean Bodin, Nicolás Maquiavelo y Thomas Hobbes"],
+["Causa económica del Estado absoluto", "Comercio de larga distancia: ejército, impuestos y centralización"],
+["Maquiavelo: la justicia es…", "Lo que necesite el monarca para mantener y aumentar su poder"],
+["Maquiavelo: la religión es…", "Lo que permita al monarca ser acatado"],
+["Modelo de Maquiavelo para unir Italia", "Fernando de Aragón"],
+["Obra de Maquiavelo", "El príncipe"],
+["Contexto de Jean Bodin", "Guerras de religión (católicos contra hugonotes)"],
+["Obra más importante de Bodin", "Los seis libros de la república"],
+["Bodin: la justicia es…", "La prudencia de mandar con rectitud e integridad"],
+["Bodin: la religión es…", "Fuente de la ley natural y divina"],
+["Bodin: el rey es…", "Una institución que no muere jamás"],
+["«Tú eres marqués porque yo te he dado el marquesado»", "Igualación de todos como súbditos"],
+["«Lo que place al rey…»", "Tiene fuerza de ley"],
+["Quién provee el bienestar social en el Estado absoluto", "La Iglesia"],
+["Año en que empieza la Guerra de los 30 años", "1618"],
+["Paz que acaba con la Guerra de los 30 años", "Paz de Westfalia"],
+["Potencia en decadencia tras la Guerra de los 30 años", "España"]]},
+{"asignatura":"Ciencia Política","tema":"3.1 Estado liberal","fecha":"2026-11-23","items":[
+["Derechos sociales", "Educación", "Vivienda",  "Sanidad", "Educación, vivienda y sanidad"],
+["Derechos políticos (ejemplos)", "Juicio regular y ser miembro de un partido"],
+["Derechos civiles (ejemplos)", "Libertad de movimiento y de prensa"],
+["Paso del Estado absoluto al liberal", "De súbdito a ciudadano"],
+["Sufragio censitario", "Votan los propietarios"],
+["Garantía de la fragmentación del poder", "División de poderes"],
+["Los derechos humanos, para el Estado, son…", "Preestatales: los reconoce, no los concede"],
+["Carta Magna", "1215; primera limitación escrita del poder del rey", "El rey la firma tras ayudarle los nobles en una guerra"],
+["Petición de Derechos", "1628; Parlamento inglés; no taxation without representation"],
+["Ley de Habeas Corpus", "1679; evita detenciones arbitrarias"],
+["Declaración de Derechos inglesa", "1689", "Monarquía parlamentaria"],
+["Declaración de Derechos de Virginia", "1776"],
+["Declaración Francesa de Derechos del Hombre y del Ciudadano", "1789"],
+["Olympe de Gouges", "Adaptó la declaración de 1789 a las mujeres"],
+["Declaración de las Cataratas de Séneca", "1848"],
+["Constitución de Stalin", "1936"],
+["Estado de derecho: leyes", "Minuciosas, no retroactivas, sin castigos crueles"],
+["Control de constitucionalidad", "Se puede denunciar una ley contraria a la constitución"],
+["Primer teórico liberal", "John Locke"],
+["Derechos naturales de Locke", "Vida, libertad y propiedad privada"],
+["Poderes de Locke", "Legislativo, ejecutivo y federativo"],
+["Poder federativo de Locke", "Relaciones exteriores"],
+["Concepto actual de división de poderes", "Montesquieu"],
+["Ley como expresión de la voluntad general", "Rousseau"],
+["Kant: el Estado garantiza el derecho y el derecho garantiza…", "La libertad"],
+["Hobbes", "El individuo es anterior al Estado", "Vive la guerra civil inglesa", "El hombre es un lobo para el hombre", "Convive con la dinastía de los Estuardo", "Idea del Leviatán para aclcanzar la paz"]]},
+{"asignatura":"Ciencia Política","tema":"3.2 Estado social","fecha":"2026-11-25","items":[
+["Vía de Marx ante la miseria obrera", "Revolución"],
+["Lorenz von Stein", "Reformar el Estado para evitar la revolución"],
+["Keynes", "El Estado interviene y se endeuda en recesión para acelerar la economía"],
+["Otto von Bismarck", "Prohíbe sindicatos y SPD, pero adopta programas sociales (pensiones)"],
+["Respuesta de Roosevelt al Crack del 29", "New Deal"],
+["Pacto social entre capital y trabajo", "El capital acepta la intervención estatal; los obreros renuncian a la revolución"],
+["Sistema de economía mixta", "Combina sector público y privado"],
+["Louis Blanc", "El Estado debe intervenir para lograr la justicia social"],
+["Crítica marxista al Estado liberal", "Instrumento de los poderosos; revolución y extinción del Estado"],
+["Seguridad social", "Derecho ganado por contribución a un fondo común"],
+["Asistencia social", "Caridad para los necesitados; means-test"],
+["Origen de la seguridad social", "Pensiones de Bismarck, Prusia, siglo XIX"],
+["Origen de la asistencia social", "Leyes de pobres británicas, siglo XVII"],
+["Principio de la asistencia social", "Menos elegibilidad"],
+["Tipología de Esping-Andersen", "Socialdemócrata, liberal y corporativista-conservador"],
+["Régimen socialdemócrata", "Estado; ciudadanía; universalidad y pleno empleo; Suecia y Noruega"],
+["Régimen liberal", "Mercado; comprobación de medios; EEUU y Australia"],
+["Régimen corporativista-conservador", "Estado y familia; estatus ocupacional; Alemania e Italia fascistas"]]},
+{"asignatura":"Ciencia Política","tema":"4.1 Democracia","fecha":"2026-11-27","items":[
+["Estado frente a democracia", "Monopolio del poder frente a difusión del poder"],
+["Democracia de medios", "Proceso democrático (elecciones, derechos políticos); fase del insumo"],
+["Democracia de fines", "Reduce desigualdades; atiende al output"],
+["Dos tipos ideales weberianos de régimen", "Monocracia (dictadura) y democracia (poliarquía)"],
+["Totalitarismo", "Versión agravada del autoritarismo"],
+["Gaetano Mosca", "La clase de los representantes, minoritaria, monopoliza el poder"],
+["Formas de gobierno orientadas al interés común (Aristóteles)", "Monarquía, aristocracia y politeia"],
+["Formas corruptas de gobierno (Aristóteles)", "Tiranía, oligarquía y democracia"],
+["Dictadura romana", "Respuesta legal a emergencias, de corta duración"],
+["Dictadura para los griegos", "Dominio opresor de quien llega al poder de forma irregular"],
+["Regímenes híbridos", "Elementos autoritarios y democráticos"],
+["Ejemplo de régimen híbrido", "La España de la transición"],
+["Sistemas totalitarios", "Todo el poder, todos los aspectos de la vida, terror permanente"],
+["Sistemas autoritarios", "Coalición reducida de actores, grandes principios sin ideología global y represión arbitraria"],
+["Nación política y nación cultural: ejemplo de nación cultural sin Estado", "Los vascos"],
+["Derecho de autodeterminación", "Idea de origen liberal"],
+["Principio de las nacionalidades", "Toda nación cultural tiene derecho a su organización política (Sáhara Occidental)"],
+["Estado liberal-democrático, informalmente", "Estado social"]]},
+{"asignatura":"Ciencia Política","tema":"5.1 Estado liberal-democrático","fecha":"2026-12-02","items":[
+["Confederación que funciona (según los apuntes)", "Unión Europea"],
+["Rasgo de las confederaciones", "Requieren unanimidad y carecen de mecanismos coercitivos"],
+["Modelo jacobino", "Centralización extrema como igualdad entre ciudadanos"],
+["Ejemplos clásicos de Estados compuestos", "Suiza y EEUU"],
+["Competencias típicas de la Federación", "Defensa, moneda y política exterior"],
+["Competencias no asignadas a la Federación", "Pertenecen a los estados"],
+["Origen de la federación de EEUU", "Las 13 colonias"],
+["Origen de la federación de Brasil", "Dependencia colonial de una misma metrópoli"],
+["Origen de la federación de Alemania", "Dispersar el poder tras la 2ª GM"],
+["Estado español", "Estado compuesto, entre federación y Estado unitario"],
+["Desconcentración", "El Estado traslada atribuciones a órganos suyos en ámbitos subestatales"],
+["Descentralización", "El Estado transfiere la atribución a autoridades territoriales"],
+["Autonomía", "Título propio que el poder central no puede retirar unilateralmente"]]},
+{"asignatura":"Ciencia Política","tema":"6.1 Poder ejecutivo","fecha":"2026-12-03","items":[
+["Modelo monista", "Jefatura del Estado y presidencia del gobierno en una persona"],
+["Modelo dualista", "Jefatura y presidencia en personas distintas"],
+["Parlamentarismo dual", "Sin mayoría en el parlamento no hay ejecutivo"],
+["Las midterms de EEUU", "Mayoría en el parlamento y minoría en el ejecutivo (monista)"],
+["Modelo semipresidencial", "Francia: jefe del Estado elegido directamente que puede disolver el parlamento"],
+["Rey en el ejecutivo dualista español", "Figura simbólica y ceremonial"],
+["Ejecutivo monista: moción de censura", "No hay moción de censura ni disolución del congreso"],
+["Funciones del ejecutivo", "Iniciativa política, dirección, representación simbólica, gestión de crisis y liderazgo social"],
+["Por qué se concentra el poder en el ejecutivo", "Rapidez, partidos disciplinados e internacionalización de las decisiones"]]},
+{"asignatura":"Ciencia Política","tema":"6.2 Administraciones públicas","fecha":"2026-12-04","items":[
+["Lo que define la burocracia en el sentido de Weber", "La racionalidad (ajuste entre medios y fines)"],
+["Origen de la administración pública", "El clero y la aristocracia"],
+["Ombudsperson", "Sin dientes: publica dictámenes", "Defensor del Pueblo", "Ofrece reparación moral"],
+["Administración fuera del alcance del gobierno (ejemplo)", "Banco de España"],
+["Respuestas a la ineficiencia pública", "Privatizar o copiar las formas privadas"],
+["Administración armada en el Estado liberal-democrático", "Gobernada por una autoridad civil (ministro de defensa)"],
+["Altos burócratas en el modelo de Easton", "Gatekeepers"],
+["Control informal a la administración", "Medios de comunicación", "Organizaciones sociales", "Asociaciones de funcionarios"]]},
+{"asignatura":"Ciencia Política","tema":"6.3 Poder legislativo","fecha":"2026-12-05","items":[
+["Sistema electoral", "Mecanismo que transforma votos en escaños"],
+["Sistema proporcional", "Mismo peso a todos los votos; favorece a las minorías"],
+["Sistema mayoritario", "Favorece a los partidos que alcanzan mayorías"],
+["Elementos del sistema electoral", "Distrito, fórmula, barrera y modalidad del voto"],
+["Mayoría simple (país)", "Gran Bretaña"],
+["Mayoría a doble vuelta (país)", "Francia"],
+["Fórmula proporcional española", "D'Hondt"],
+["Barrera electoral de España", "3 %"],
+["Barrera electoral de la Duma", "7 %"],
+["Barrera electoral del Bundestag", "5 %"],
+["Distrito único (ejemplo)", "Israel"],
+["Voto categórico", "Listas cerradas"],
+["Razones del bicameralismo", "Reticencias al sufragio popular y distribución territorial del poder"],
+["Dónde se hace el trabajo real del parlamento", "En las comisiones"],
+["Moción de censura constructiva", "Cesa al presidente y pone a otro"],
+["Moción de confianza", "El parlamento respalda al presidente en una crisis"],
+["Referéndum vinculante", "El resultado debe aplicarse"]]},
+{"asignatura":"Ciencia Política","tema":"6.4 Poder judicial","fecha":"2026-12-06","items":[
+["Acrónimo de los principios del poder judicial", "LIIR"],
+["Principios del poder judicial", "Legitimación democrática, independencia, imparcialidad y responsabilidad"],
+["Elección habitual de los jueces", "Por méritos y carrera"],
+["Abstención y recusación", "Mecanismos para garantizar la imparcialidad"],
+["Delito por incumplimiento grave del código judicial", "Prevaricación"],
+["Judicialización de la política", "Creciente intervención de los jueces en la creación de doctrina legal"],
+["Caso del control de constitucionalidad en EEUU", "Marbury v. Madison (1803)"],
+["Primeras constituciones europeas con control de constitucionalidad", "Austria (1919), Checoslovaquia (1921) y 2ª República Española (1931)"],
+["Control de constitucionalidad difuso", "Lo hacen muchos órganos (tribunales ordinarios)"],
+["Control de constitucionalidad concentrado", "Un solo tribunal constitucional (caso español)"],
+["Control de constitucionalidad mixto", "Combina tribunales ordinarios y tribunal constitucional"],
+["Jurisdicciones de los tribunales", "Social, civil, penal y administrativa"]]},
+{"asignatura":"Ciencia Política","tema":"1.1 Introducción","fecha":"2026-11-16","items":[
+["País donde nace la AICP", "EEUU"],
+["Primer momento clave de la Ciencia Política", "Se declara distinta del derecho y se fundan escuelas a finales del siglo XIX"],
+["País con facultad de Ciencia Política antes que España", "México"],
+["Año de la facultad de Ciencia Política en la UAB", "1985"],
+["Año de la facultad de Ciencia Política en la UNED", "1987"],
+["Campos de la Ciencia Política", "Conceptos clásicos, comportamiento electoral, política internacional, políticas públicas y estructuras y procesos políticos"],
+["Elementos vinculados con el poder", "Fuerza, violencia, ideas, creencias y valores"],
+["Legitimidades que apelan a la creencia", "Tradicional, carismática y legal-racional"],
+["Easton: la política es efecto de…", "Las tensiones y conflictos de los colectivos sociales"],
+["Easton: aplicabilidad de la teoría", "A toda estructura política, antigua o actual, democrática o dictatorial"],
+["Limitantes o complementos de Easton", "Instituciones públicas, grupos sociales, élites dominantes e individuos racionales"],
+["Teorías complementarias al sistema", "Pluralismo de Dahl, elección racional e institucionalismo"],
+["Outcome de la ley de eutanasia (ejemplo)", "Se dispara la cantidad de casos de eutanasia"]]},
+{"asignatura":"Ciencia Política","tema":"2.1 Formas preestatales","fecha":"2026-11-18","items":[
+["Escala de un año: tiempo en bandas nómadas", "Más de 11 meses"],
+["Escala de un año: fundación de las primeras ciudades", "Hace unos 12 días"],
+["Tránsito vital hacia las comunidades sedentarias", "De cazadores-recolectores a agricultores por la domesticación"],
+["Weber y Parsons: medios de dominación", "Armamento, administración legal/tributaria y sistemas de conocimiento"],
+["Gumplowicz y Spencer: el aparato militar busca…", "Controlar recursos naturales y rutas comerciales"],
+["Marx: el cambio político surge de…", "El desajuste entre producción y dominación"],
+["Criterio de diferenciación institucional de la política", "Si la política tiene espacio y remuneración propios (Atenas, s. V a.C.)"],
+["Criterio de legitimidad de la violencia", "Si está dispersa o monopolizada por un único actor"],
+["Ejemplos de sociedades tribales", "Amazonia, África subsahariana, Nueva Guinea y zonas árticas"],
+["Papel del líder en la sociedad tribal", "Portavoz y cohesionador, no jerarca"],
+["Regiones donde surge la polis", "Medio Oriente y cuencas del Nilo, Indo y Huang-He"],
+["Excluidos de derechos políticos en Atenas", "Mujeres, esclavos y extranjeros"],
+["Líder supremo del imperio premoderno", "Emperador, faraón, césar o califa"],
+["Poliarquías feudales: autonomía y coacción", "Baja autonomía política (unida a la tierra) y baja concentración de coacción"],
+["Factor integrador del feudalismo", "El universalismo del cristianismo"],
+["Relaciones en los municipios frente a la verticalidad feudal", "Horizontales"]]},
+{"asignatura":"Ciencia Política","tema":"2.2 Estado absoluto","fecha":"2026-11-20","items":[
+["Sociedad opuesta al Estado en profesionalización y monopolio", "La tribu"],
+["Quién concentraba el poder antes del rey absolutista", "La Iglesia y los nobles"],
+["Eje fundamental del Estado", "La acción política sobre el territorio"],
+["Expediciones transoceánicas", "África, Indias Orientales y luego América"],
+["Para proteger el comercio hace falta…", "Un ejército fuerte en las fronteras"],
+["Para financiar el ejército hace falta…", "Una presión impositiva generalizada"],
+["Burocracia del Estado absoluto", "Profesional, no reclutada solo entre nobleza y clero"],
+["Maquiavelo: la política se guía por…", "Su propia lógica, no por la religión o la moral"],
+["Maquiavelo: máxima", "El fin justifica los medios"],
+["Hobbes: renuncian a gobernarse a sí mismos en beneficio de…", "Un soberano"],
+["Hobbes: el poder de gobernar es…", "Preestatal y recae primitivamente en la persona"],
+["Bando enfrentado a los católicos en Francia", "Hugonotes"],
+["Fueros", "Privilegios cuya legitimidad se ampara en la concesión real"],
+["Quién concede los derechos de explotación", "El monarca"],
+["Organizaciones de la Iglesia que dan bienestar", "Orfanatos, universidades y monasterios"],
+["Potencias en auge tras la Guerra de los 30 años", "Francia e Inglaterra"]]},
+{"asignatura":"Ciencia Política","tema":"3.1 Estado liberal","fecha":"2026-11-23","items":[
+["Derechos civiles: perspectiva del Estado", "Menos garantista"],
+["Ciudadanos al principio", "Hombres ricos"],
+["Economía en el Estado liberal", "Leyes del mercado y libertades económicas (abrir empresas, libre comercio)"],
+["Declaraciones de derechos: carácter", "Universales e individuales"],
+["Derechos jurídicos", "Los establecidos en la constitución"],
+["Derechos humanos: protegen…", "La dignidad de cada persona"],
+["Derechos humanos: ¿eternos?", "No, se amplían según la necesidad"],
+["Petición de Derechos: influencia", "La Revolución americana"],
+["Declaración de Virginia: quiénes quedaban fuera", "Los esclavos"],
+["Olympe de Gouges: profesión", "Actriz dramaturga y activista antiesclavista"],
+["Término usado en España para los derechos", "Derechos fundamentales (libertades civiles)"],
+["Montesquieu: requisito entre poderes", "Comunicación e independencia"],
+["Estado de derecho en un inicio", "El Estado se sometía a la ley"],
+["Locke: tolerancia religiosa", "Cada uno cree en su religión"],
+["Locke y el poder judicial", "No lo señala como independiente"],
+["Locke: gobierno representativo", "Elecciones frecuentes con sufragio restringido a varones de estrato alto"]]},
+{"asignatura":"Ciencia Política","tema":"3.2 Estado social","fecha":"2026-11-25","items":[
+["Stein: reformas sociales", "Necesidad histórica, no ética"],
+["Stein: condición de la libertad", "Garantizar la propiedad privada y ampliar el número de propietarios"],
+["Vía reformista ética", "El Estado social como fin: solidaridad y justicia"],
+["Democracia política y democracia social", "Deben ser inseparables"],
+["Keynes: el capitalismo-liberalismo carece de…", "Mecanismos automáticos para restaurar producción y pleno empleo"],
+["Keynes: rompe con el dogma de…", "El equilibrio presupuestario"],
+["Círculo keynesiano", "Familias que gastan más, más impuestos y economía acelerada"],
+["Bismarck: medidas sociales", "Impuestos progresivos y pensiones"],
+["Bismarck: combinación", "Elementos autoritarios y liberales"],
+["Razón del buen trato a los obreros en la posguerra europea", "La alternativa soviética del Este"],
+["Política de masas", "Sufragio universal para obreros y mujeres"],
+["Pactos del Estado social", "Entre colectivos (poliarquía), no entre individuos"],
+["Modelo neoliberal", "El Estado se inhibe de la actividad económica"],
+["Modelo soviético", "El Estado asume la actividad económica en exclusiva"],
+["Modelo anglosajón", "Estado del bienestar oculto: fundaciones, ONGs y asociaciones"],
+["Seguridad social: cosmología", "Catolicismo y naturaleza bondadosa del ser humano"],
+["Asistencia social: cosmología", "Calvinismo, protestantismo, libertad individual y darwinismo social"],
+["Actor complementario del régimen liberal", "El Estado"]]},
+{"asignatura":"Ciencia Política","tema":"4.1 Democracia","fecha":"2026-11-27","items":[
+["Democracia griega", "Directa, con el 20 % de la población con derechos políticos"],
+["Democracia actual", "Representativa"],
+["Democracia de medios: ejemplos", "Elecciones, padrón actualizado y capacidad de asociación"],
+["Democracia de fines: pregunta clave", "¿Se ha alcanzado la igualdad?"],
+["Taxonomía de dictaduras: tipos de proyecto de transformación", "Coalición militar-burocrática, burocracia civil de partido único u organización religiosa jerárquica"],
+["Conservación socioeconómica en las dictaduras", "Familias, clanes, propietarios tradicionales y ejército"],
+["Regímenes híbridos: evolución", "A veces se abren y a veces retroceden a la dictadura"],
+["Principales principios de legitimación autoritaria", "Patria, orden, familia, raza, progreso y justicia"],
+["Nación cultural que no logra ser nación política: ejemplo", "Los vascos"],
+["Nación política que viene de nación cultural: ejemplo", "México"]]},
+{"asignatura":"Ciencia Política","tema":"5.1 Estado liberal-democrático","fecha":"2026-12-02","items":[
+["Estado unitario centralizado: ventaja", "Todos los ciudadanos tienen el mismo acceso a las prestaciones"],
+["Estado descentralizado: ventaja", "Mayor contacto con las realidades plurales del territorio"],
+["Instituciones federales donde están los estados", "Banco central, tribunal supremo y poder legislativo"],
+["Estados federales: constitución", "Tienen su propia constitución"],
+["Conflictos entre Federación y estados", "Los decide un tribunal"],
+["Constitución española frente a la federación", "Precisa las funciones del Estado y las autonomías"],
+["Desconcentración: ejemplo", "La dirección general de carreteras traspasa una carretera de Jaén a la delegación ministerial"],
+["Descentralización: ejemplo", "El municipio se hace cargo de la carretera"],
+["Confederaciones con el tiempo", "Se mueven hacia el centralismo (federalismo)"]]},
+{"asignatura":"Ciencia Política","tema":"6.1 Poder ejecutivo","fecha":"2026-12-03","items":[
+["Parlamentarismo dual: el presidente es…", "Figura pública y mediática"],
+["Gobierno en el modelo dual", "Órgano colegiado de ministros y presidente"],
+["Ejecutivo monista: ministros", "Secretarios de libre nombramiento sin órgano colegiado"],
+["Relación presidente-secretario en el monismo", "Delegación de funciones"],
+["Poder judicial en el monismo", "Altísima independencia; algunos jueces son elegidos"],
+["Semipresidencialismo: funciones del presidente", "Disolver el parlamento y nombrar y cesar al primer ministro"],
+["Ejecutivo del Estado español", "Emana del legislativo"]]},
+{"asignatura":"Ciencia Política","tema":"6.2 Administraciones públicas","fecha":"2026-12-04","items":[
+["Cúspide del ejecutivo", "El gobierno"],
+["Ejército: rasgo extremo", "Piramidalidad, reparto de competencias y delegación de responsabilidades"],
+["Funciones de la administración pública", "Aplicar reglas generales a situaciones singulares; conserva el conocimiento del servicio"],
+["Sectores de la administración", "Transportes y salud, entre otros"],
+["Control formal de las administraciones públicas", "Gabinete de asesores de la autoridad política", "Ombudsperson", "Defensor del Pueblo", "Parlamento", "Tribunales de Justicia", "Intervención directa de los ciudadanos en consejos, asesores, comisiones de usuarios..."],
+["Defensor del Pueblo: efecto", "Reparación moral, sin capacidad de solucionar"],
+["Una administración fuerte", "Hace que un país vaya bien con independencia del presidente"]]},
+{"asignatura":"Ciencia Política","tema":"6.3 Poder legislativo","fecha":"2026-12-05","items":[
+["Ideas fuerza del legislativo", "Instituciones no neutrales, consensos y trabajo en comisiones"],
+["Asambleas en sistemas dictatoriales", "También existen por su valor simbólico y legitimador"],
+["Voto preferencial", "Permite tachar y reordenar candidatos"],
+["Cámara alta: función", "Freno al radicalismo de la cámara baja"],
+["Cámara alta: designación", "Sufragio indirecto, mayor edad, nombramiento o herencia"],
+["Cámara alta federal: representación", "Igual para cada estado"],
+["Presidente del parlamento neutral", "Caso inglés"],
+["Transfuguismo", "Miembro expulsado que conserva su escaño"],
+["Referéndum facultativo", "No vinculante"],
+["Control permanente del parlamento", "Interpelaciones, preguntas y comisiones de investigación"]]},
+{"asignatura":"Ciencia Política","tema":"6.4 Poder judicial","fecha":"2026-12-06","items":[
+["Independencia judicial: mecanismos", "Acceso por méritos y autogobierno"],
+["Responsabilidades del juez", "Civil, penal y disciplinaria"],
+["Jurado popular: elección", "Aleatoria"],
+["Jerarquía judicial", "De tribunales de bajo nivel al Tribunal Superior de Justicia"],
+["Función de juzgar en formas elementales", "Asociada a la autoridad política (consejo de ancianos, jefe o rey)"],
+["Función de juzgar en las formas elementales: objetivo", "Evitar la venganza entre particulares"]]}
+,
+{"asignatura": "Historia Política y Social del Mundo Contemporáneo", "tema": "9.1 La 1ª Guerra Mundial", "fecha": "2026-12-10","items":[
+["Triple Alianza", "Imperios centrales", "Alemania, Austria-Hungría y, al principio, Italia", "Italia acabará pasándose a la Triple Entente"],
+["Triple Entente", "Francia, Rusia y Gran Bretaña", "Francia e Inglaterra se unen por el ascenso de Alemania", "Francia se alía con Rusia por si sucede algo con Alemania"],
+["La belle époque", "Sensación de que todo va a ir bien y de avance continuo", "No hay efectos negativos en Europa", "Desde hacía un siglo no había guerras multilaterales", "Las guerras anteriores (franco-prusiana, Crimea...) no fueron de gran extensión ni conflictos estancados"],
+["Países que no participan en la 1ª Guerra Mundial", "España", "Holanda", "Suiza"],
+["Países no europeos que participan en la 1ª Guerra Mundial", "Canadá", "EEUU", "Japón", "El Imperio Otomano", "La parte francesa africana"],
+["Alemania antes de la guerra", "Tras su reunificación, «se vienen arriba» y necesita reconocimiento internacional", "Periodo de Guillermo II", "Economía boyante e industria que crece rápidamente", "Casi 70 millones de habitantes", "Reservistas y servicio militar obligatorio", "Militarismo prusiano: los alemanes se creen superiores", "Crea una gran flota naval para igualar a los ingleses", "Francia y Reino Unido no ven bien su ascenso"],
+["SPD", "Movimiento obrero alemán", "Gran presencia en el Reichstag", "Busca democratizar el Estado"],
+["Francia antes de la guerra", "Rezagada económicamente", "40 millones de habitantes, muy poco", "Marcada por la derrota ante Prusia", "Había perdido Alsacia y Lorena", "Se alía con Rusia por si sucede algo con Alemania"],
+["Gran Bretaña antes de la guerra", "Densamente poblada", "Imperio colonial y mejor economía", "Mayor potencia, la «fábrica del mundo»", "Compite con Alemania: los productos alemanes empiezan a venderse en sus mercados"],
+["Rusia antes de la guerra", "Gran imperio y gran potencia, con 127 millones de habitantes", "Marcado atraso social y gobierno ineficiente", "Se empieza a industrializar, dependiendo de inversiones extranjeras", "Monarquía absoluta con Iglesia ortodoxa y burocracia inmensa e ineficiente", "Los intelectuales ven que su problema bélico se debe a la falta de industria", "El intento de monarquía constitucional no funciona", "El Zar teme que el pueblo pida reformas y recurre a la brutalidad del Estado"],
+["Austria-Hungría", "Hungría: problema con las minorías étnicas", "Austria: más cómoda con las minorías eslavas, con mayor igualdad de derechos que Hungría", "Viena es una capital rica e intelectual"],
+["Crisis de Marruecos", "Los alemanes intentan romper las alianzas entre Reino Unido y Francia", "Intentan deslegitimar el gobierno del protectorado pidiendo la independencia de Marruecos", "Alemania vuelve a la carga y acaba ganando una pequeña parte del Congo como colonia"],
+["Conferencia de Algeciras", "Se ratifica que Marruecos es un protectorado", "Resuelve la crisis marroquí provocada por Alemania"],
+["El vecino enfermo de Europa", "Imperio Otomano", "Se independizan ciertos territorios, como los Balcanes", "Foco de inestabilidad en Oriente Medio"],
+["Conflicto en los Balcanes", "Serbia quiere reunificar a los Balcanes bajo su gobierno", "Austria-Hungría y Rusia quieren ganar influencia en la zona", "Enfrentamiento entre Austria-Hungría y Rusia"],
+["Crisis de Sarajevo", "Muere el heredero al trono del Imperio Austrohúngaro", "El asesinato lo orquesta Serbia", "Es el detonante de la guerra mundial"],
+["Guerra de movimientos", "Al principio está localizada entre 2 países, pero se activan las alianzas y se suman más", "Fervor nacionalista: se piensa que durará semanas", "Alemania tiene que atender al frente oriental y al occidental", "Alemania tiene un buen sistema ferroviario", "Pensaba destruir a Francia en nada y luego pasar al frente ruso con todo", "Para entrar en Francia tiene que superar Bélgica y Luxemburgo", "Los franceses esperaban un ataque por las Ardenas", "Alemania quería una guerra relámpago, no lo consigue y el conflicto se enquista"],
+["Frente oriental en 1914", "Los rusos no tienen capacidad de movilizar al ejército"],
+["Superioridad de cada bando", "La Triple Entente es superior en número", "La artillería alemana es superior"],
+["Nuevas armas de la guerra", "Gases tóxicos", "Aviones", "Submarinos", "Uso masivo de la artillería para romper las filas enemigas"],
+["Guerra de trincheras", "Se rechaza el asalto frontal porque produce demasiadas bajas", "La gente vive en un estado deplorable en las trincheras", "Se usa artillería masiva para romper las filas enemigas", "Empieza cuando Alemania debe luchar en 2 frentes a la vez"],
+["«Sagrado egoísmo nacional»", "Justificación con la que Italia se pasa a la Triple Entente"],
+["Guerra submarina", "Alemania hunde un barco estadounidense", "Los estadounidenses deciden entrar en la guerra"],
+["Telegrama Zimmermann", "Si EEUU entra en la guerra, los alemanes ayudarán a México a recuperar su territorio", "Provoca que EEUU entre en la guerra antes de que se retire Rusia"],
+["Retirada de Rusia de la guerra", "El zarismo manda tropas al frente sabiendo que no lograrán nada", "Pensaba que así se ignorarían los problemas internos del país", "Las clases medias, populares y el ejército culpan al Zar de la miseria", "Primera revolución de 1917: gobierno constitucional provisional", "Los alemanes mandan en un tren a Lenin a Rusia: Revolución de Octubre de 1917", "Se firma el tratado de Brest-Litovsk"],
+["Tratado de Brest-Litovsk", "Los rusos salen de la guerra", "Ceden grandes territorios"],
+["Final de la guerra", "Propiciado por la entrada de EEUU a la guerra", "Colapso de las potencias centrales", "Periodo de negociación", "Alemania, principal potencia derrotada, está en la mesa de negociaciones pero no como estado observador"],
+["Tratado de Versalles", "Imposición a Alemania: paz amarga, muy dura y humillante", "Los alemanes tienen que pagar todos los costes de la guerra", "Alemania ya no podrá tener grandes ejércitos, lo que supone un hundimiento moral", "Alsacia y Lorena vuelven a Francia", "Reparto de las colonias de los perdedores hacia los ganadores, ahora como mandatos", "No es bien visto por los alemanes"],
+["14 Puntos de Wilson", "Se intenta que no haya una revancha más adelante", "Libertad de los mares", "No más conflictos coloniales", "Reajustes territoriales", "Evacuación de los territorios ocupados", "Derecho de autodeterminación de los pueblos", "Creación de la Sociedad de Naciones", "Garantizar la democracia, el liberalismo y el nacionalismo"],
+["Objetivos de Francia en la paz", "Quiere seguridad para el futuro porque ha sufrido mucho", "Recupera Alsacia y Lorena"],
+["Objetivos de Inglaterra en la paz", "Preocupada por el Imperio Otomano", "Preocupada por la libertad de los mares"],
+["Cambios territoriales tras la guerra", "Disolución del Imperio Austrohúngaro", "El Imperio Ruso pierde Finlandia, Polonia y los países bálticos", "Se firman otros tratados con las demás potencias perdedoras"],
+["Revolución socialista en Alemania", "Estalla tras la guerra", "Momento de Friedrich Ebert", "Espartaquistas, con Rosa Luxemburgo"]]},
+{"asignatura": "Historia Política y Social del Mundo Contemporáneo", "tema": "10.1 Las revoluciones rusas", "fecha": "2026-12-10","items":[
+["Rusia a finales del siglo XIX", "País muy atrasado", "En 1861 se termina con el sistema de servidumbre formal", "Proceso de industrialización", "Pierde guerras sucesivas por la falta de industrialización"],
+["Industrialización rusa", "Inversiones de capital francés e inglés", "Crece el proletariado", "Crece la burguesía rural, comercial e industrial", "Éxodo rural"],
+["El proletariado ruso", "Los nuevos proletarios viven en condiciones muy malas", "Toman conciencia de clase", "Se fijan en las revoluciones de principios y mediados de siglo", "Influencia del Manifiesto del Partido Comunista", "Forman partidos políticos clandestinos, declaran huelgas y se movilizan"],
+["Nicolás II", "Zar completamente reaccionario", "Cree que la monarquía absoluta es la mejor forma de gobierno porque la ha elegido Dios", "Opina que el liberalismo es demasiado occidental para Rusia", "Se apoya en la policía política y la Iglesia ortodoxa", "Burocracia corrupta e ineficaz", "Aristocracia poderosa en el mundo rural"],
+["Padre Gueorgui Gapón", "Sacerdote que convoca una manifestación hacia el Palacio de Invierno", "Manifestación pacífica con demandas moderadas", "Los manifestantes ven al Zar como un padre bueno que dialogará con ellos"],
+["Demandas de la manifestación de Gapón", "Jornada de 8 horas", "Salario mínimo", "Fin de los burócratas", "Fin de los capataces industriales", "Fin del despotismo de los recaudadores de impuestos", "Asamblea Constituyente"],
+["Domingo sangriento", "Represión brutal de la manifestación pacífica hacia el Palacio de Invierno", "Los manifestantes se dan cuenta de que el Zar no es tan bueno como pensaban", "Provoca una oleada de huelgas y el movimiento revolucionario de 1905"],
+["Bolcheviques y mencheviques", "Los dos grupos de los socialdemócratas rusos", "Los bolcheviques son el ala más radical", "Los mencheviques son el ala más moderada"],
+["Soviets", "Consejos de obreros y soldados", "Surgen en la revolución de 1905", "Lenin pide darles pleno gobierno"],
+["Revolución de 1905", "Oleada de huelgas tras el domingo sangriento", "Participan socialdemócratas, liberales y soviets", "El Zar se asusta y convoca la Duma, pero no basta y la revolución se extiende", "Manifiesto de octubre de 1905: promesa de reforma con toques constitucionales", "Los liberales quedan satisfechos, pero la agitación obrera continúa", "Lenin, Trotsky y Stalin (este en menor medida) protagonizan la agitación y luego se exilian"],
+["Manifiesto de octubre de 1905", "El Zar promete una reforma de la monarquía con toques constitucionales", "Satisface a los liberales"],
+["Monarquía semiconstitucional rusa (la Duma)", "Se transforma formalmente, pero no de hecho", "Los poderes siguen concentrados en el Zar"],
+["Rusia en la 1ª Guerra Mundial", "El pueblo ruso no entiende por qué Rusia participa", "No hay apoyo de los representantes socialistas", "Desastre en el frente", "Crisis alimenticia", "Desemboca en la revolución de 1917 y la abdicación del Zar"],
+["La corte rusa en la guerra", "La zarina era alemana y tenía simpatías con la Triple Alianza", "Rasputín se va haciendo con el poder"],
+["Rasputín", "Se va haciendo con el poder en la corte rusa", "Acaba asesinado por una conspiración de la nobleza"],
+["Revolución de 1917 (abdicación del Zar)", "Causada por la crisis alimenticia y el desastre bélico", "El Zar abdica", "Nuevo gobierno con la confianza de la Duma: gobierno institucional", "Promete sufragio universal, distribución de tierras y sacar a Rusia de la guerra", "Las promesas de tierras y de salir de la guerra no se cumplirán"],
+["Dualidad de poderes", "Gobierno institucional con la confianza de la Duma", "Soviet de Petrogrado como gobierno revolucionario", "Conviven ambos poderes tras la abdicación del Zar"],
+["Revolución bolchevique de octubre de 1917", "Alemania lleva a los bolcheviques exiliados a Rusia", "Lenin apoya a los soviets", "El gobierno provisional se disuelve y huye del Palacio de Invierno", "Se forma el Consejo de Comisarios del Pueblo, con Lenin al frente"],
+["Programa político de Lenin", "Paz inmediata", "Redistribución de tierras", "Fábricas y minas controladas por los trabajadores", "Pleno gobierno para los soviets", "«Pan, tierra y paz»"],
+["Consejo de Comisarios del Pueblo", "Gobierno formado por Lenin tras la revolución de octubre", "Firma el tratado de Brest-Litovsk"],
+["Brest-Litovsk para la Rusia bolchevique", "Rusia pierde territorios", "Puede centrarse en la revolución", "Rusia no se pacifica: estalla la guerra civil"],
+["Bolcheviques en la guerra civil rusa", "Apoyados por los soviets", "Apoyados ligeramente por los campesinos, que solo querían el mal menor", "Aplican la política de «comunismo de guerra»"],
+["Ejército blanco", "Bando contrario a los bolcheviques en la guerra civil", "Apoyado por monárquicos", "Apoyado por burgueses", "Apoyado por liberales"],
+["NEP (Nueva Política Económica)", "Se plantea tras las hambrunas del inicio de la Rusia Soviética", "Ligero capitalismo", "Política mixta: comercio y comunismo", "Favorece a los kulaks"],
+["Kulaks", "Campesinos adinerados", "Con los planes quinquenales deben entregar sus posesiones a granjas colectivas", "Algunos sacrifican su ganado antes de entregarlo al Estado", "Stalin los envía a los gulags"],
+["Muerte de Lenin", "Ocurre en 1924", "Da lugar a la pugna entre Stalin y Trotsky", "Se desarrolla un culto al líder"],
+["Trotsky", "Defiende la revolución permanente: el comunismo debe expandirse hacia nuevas fronteras", "Dice que Stalin es un mal gobernante", "Se exilia en México", "Lo asesina un agente soviético nacido en España"],
+["Socialismo en un solo país", "Enfoque de Stalin", "Se opone a la revolución permanente de Trotsky"],
+["Planes quinquenales de Stalin", "Planificación de la economía", "Colectivización: los kulaks entregan sus posesiones a granjas colectivas", "Rusia abandona el feudalismo y se industrializa más aceleradamente", "Salto económico muy importante", "Los beneficios de la agricultura se invierten en la industria pesada", "Gran burocratización del comunismo soviético"],
+["Purgas estalinistas", "Purgas entre las poblaciones", "Antiguos compañeros de Stalin desaparecían de las fotografías («primer photoshop de la historia»)"]]},
+{"asignatura": "Historia Política y Social del Mundo Contemporáneo", "tema": "11.1 La Restauración Canovista y el Reinado de Alfonso XIII", "fecha": "2026-12-10","items":[
+["Reinado de Alfonso XIII", "Gobierna hasta la 2ª República", "Dos periodos: monarquía parlamentaria y monarquía autoritaria de Miguel Primo de Rivera", "Se enmarca en la consolidación de regímenes autoritarios"],
+["Sistema de la Restauración", "Obra de Cánovas del Castillo", "Intentó enmendar los errores del sistema de Isabel II", "Se hace después de la 1ª República", "Turnismo, clientelismo, caciquismo, encasillado y pucherazo"],
+["Turnismo", "Alternancia entre Sagasta (partido liberal) y Cánovas (partido conservador)", "El Rey elige el resultado de las elecciones junto con ambos partidos"],
+["Constitución de 1876", "Sufragio censitario inicial, hasta 1890", "Turnismo", "Soberanía compartida entre el rey y las cortes"],
+["Sufragio universal masculino de 1890", "Se instaura en 1890", "No sirve para nada por el fraude electoral del sistema"],
+["Asesinato de Cánovas", "Lo asesina un anarquista", "Supone una debilidad para el sistema"],
+["Desastre de 1898", "Pérdida de las últimas colonias en Asia y América", "Ocurre cuando se están construyendo verdaderos imperios coloniales", "Surge el regeneracionismo", "Impacto en el ejército español", "España se vuelca en el norte de Marruecos, la zona del Rif"],
+["Protectorado en el Rif", "Zona del norte de Marruecos controlada por España", "Las poblaciones amazigh se oponen"],
+["Semana Trágica de Barcelona", "Ocurre en 1909", "Reclutamiento forzoso para proteger el protectorado en Marruecos", "Quienes tienen dinero pueden librarse de ir a la guerra", "Huelga general y quema de instalaciones y edificios religiosos", "Los jóvenes catalanes no quieren perder la vida por los intereses de los dirigentes", "Cae el gobierno de Antonio Maura", "Se crea la CNT en 1910", "Se ejecuta a Francisco Ferrer y Guardia"],
+["Antonio Maura", "Cae su gobierno tras la Semana Trágica", "Quiso hacer una «revolución desde arriba», pero no fue posible", "En 1917 crea un Bloque Nacional, gobierno autoritario, conservador y regeneracionista, que falla"],
+["Francisco Ferrer y Guardia", "Pedagogo", "Ofrecía una alternativa a la educación de la Iglesia", "Un anarquista conocido suyo atentó contra Alfonso XIII", "No estaba implicado en la huelga, pero fue ejecutado", "Su ejecución dio una mala imagen de España a nivel internacional"],
+["Partido Radical de Lerroux", "Surge en el contexto posterior a la Semana Trágica de Barcelona"],
+["España en la 1ª Guerra Mundial", "Papel neutral", "Se enriquece brutalmente gracias a la exportación", "Provoca inflación y encarecimiento de los precios", "Causa la crisis de 1917"],
+["Crisis de 1917", "Crisis múltiple: militar, política y social", "Maura crea un Bloque Nacional que falla", "Los militares montan un sindicato (las Juntas)", "Asambleas piden una nueva constitución, el rey no lo acata y las disuelve", "Huelga general contra la inflación y a favor de la democratización real", "El comité de huelga es encarcelado", "La Revolución Rusa influye internacionalmente"],
+["Sindicato militar de 1917", "Los militares ya no pueden pagarse la comida con el sueldo", "Denuncian que los militares africanistas tengan más ascensos", "El rey acata sus demandas"],
+["Militares africanistas", "Controlaban toda la política del territorio que dominaban en África", "De aquí saldrán la Legión, Francisco Franco, Mola..."],
+["La CNT en Cataluña tras 1917", "Gana poder", "Rama de la acción directa y el terrorismo: atentados espectaculares para ganarse la atención popular", "Rama moderada: pactos con los empresarios", "La patronal contrata pistoleros para frenar su apoyo", "La patronal acaba respaldada por el ejército de forma autónoma"],
+["Salvador Seguí («el noi de sucre»)", "Líder de la rama moderada de la CNT, partidaria de pactar con los empresarios", "Lo matan en el contexto del terrorismo empresarial"],
+["Huelga de la Canadiense", "Se convierte en huelga general que dura más de un mes", "Reclama salarios y se llega a un acuerdo", "Se pide la liberación de los presos y no se concede", "Se convierte en una huelga revolucionaria", "La patronal responde con despidos masivos"],
+["Martínez Anido", "Nuevo gobernador civil de Barcelona", "Se pone al servicio de la patronal en el conflicto con la CNT", "Etapa de muchos asesinatos y terrorismo empresarial"],
+["Trienio bolchevique", "Conflictividad social en Andalucía", "Convenios negociados y actuaciones espectaculares", "Se pide libertad para organizarse y la patronal se blinda", "Influencia del anarquismo y el comunismo"],
+["Instituto de Reformas Sociales", "Lo crea el gobierno ante la conflictividad", "Incluye a la patronal y a líderes del movimiento obrero"],
+["Desastre de Annual", "Ocurre en 1921: ataque al protectorado", "Silvestre hace un ataque arriesgado que sale mal", "Mueren Silvestre y 8.700 soldados españoles", "Se investiga con el informe Picasso", "Berenguer es más moderado y guarda mejor a sus ejércitos"],
+["Informe Picasso", "Investigación sobre lo ocurrido en Annual", "Iba a darse a conocer en las cortes", "Primo de Rivera adelanta su golpe de Estado para que no se muestre"],
+["Abd el Krim", "Nacionalista árabe", "Antiespañolista", "Lleva a cabo ataques contra España"],
+["García Prieto", "Gobierno liberal con programa regenerador", "Es el gobierno que quieren acabar los golpistas de 1923"],
+["Golpe de Estado de 1923", "Alfonso XIII acepta una dictadura y se abstiene", "Quieren acabar con el gobierno liberal de García Prieto", "Lo impulsa un grupo de militares de Cataluña", "Primo de Rivera es puesto al frente en el último momento", "Solo los militares de Zaragoza y el rey lo apoyan", "El gobierno pide que desista, pero él lo rechaza", "El gobierno dimite"],
+["Primo de Rivera antes del golpe", "Era abandonista: España debe abandonar el protectorado", "No tiene buena fama por ello", "Es prestigioso entre la patronal catalana", "Política de orden público: contra la conflictividad social y empatiza con la burguesía catalana"],
+["Discurso de Primo de Rivera al dar el golpe", "Liberar España de los políticos profesionales", "Contra los comunistas y los agitadores", "Somatén: llamamiento a milicias del orden social"],
+["Reacciones al golpe de Primo de Rivera", "Nadie defiende el sistema canovista", "La burguesía catalana lo ve bien, aunque más tarde retirará su apoyo", "Apoyo de la Iglesia y de la pequeña burguesía agrícola", "El movimiento obrero está desgastado por la represión", "UGT y CNT colaboran para proteger sus organizaciones", "Los partidos dinásticos (liberal y conservador) critican el golpe"],
+["Directorio Militar (1923-1925)", "Presidido por Miguel Primo de Rivera", "Quiere limpiar la administración del Estado", "Sustituye a los gobernadores civiles por militares", "Promete estar 3 meses, el tiempo para reformar el Estado", "Declara el estado de guerra", "Disuelve el Congreso y el Senado", "Suprime todos los ministros y pone a los ministros veteranos al frente de los ministerios"],
+["Represión del Directorio Militar", "Suspende la libertad de prensa, asociación y reunión", "Censura telefónica y en otros lugares", "Detenciones constantes de sindicalistas", "Complot comunista sin importancia real"],
+["Viaje de Primo de Rivera a Italia", "Se presenta como el Mussolini español", "Se inspira en el fascismo italiano, pero no es fascista como tal"],
+["Unión Patriótica", "Partido creado por Primo de Rivera", "Puente entre el dictador y los civiles", "Un partido con el que poder ganar las elecciones", "Permite cambiar a los gobernadores militares por afiliados"],
+["Primo de Rivera y Cataluña", "La burguesía catalana estaba contenta al principio", "Suprime toda la cultura catalana", "Considera el catalanismo un movimiento separatista, peor que el comunismo", "El catalán solo puede usarse en la intimidad", "Cataluña buscará respuestas políticas"],
+["Desembarco de Alhucemas", "Acuerdo entre España y Francia", "La milicia amazigh ya no solo atacaba a España, sino también a Francia", "Es un éxito y pacifica la zona", "El ejército recupera su prestigio"],
+["Gobierno Civil (1926-1929)", "Primo de Rivera ya no quiere regenerar, quiere hacer algo nuevo", "Mayor fortalecimiento del ejecutivo", "Represión contra los enemigos de España", "Ya no más parlamentarismo", "Por miedo a las votaciones se impone el sufragio corporativo"],
+["Asamblea Nacional Consultiva", "Cámara mixta", "Miembros nombrados por el gobierno: aristócratas, miembros de la patronal...", "Sin iniciativa legislativa", "Sin control al gobierno", "Proyecto que recuerda al absolutismo", "Tiene pocos apoyos y no sale adelante, aunque la Iglesia lo ve bien"],
+["Caída de Primo de Rivera", "Pide apoyo a los generales del ejército y ninguno le contesta", "Dimite por falta de apoyos", "La Lliga Regionalista se fragmenta y el catalanismo se expande"]]}
+]}
+</script>
+
+<script>
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const SAMPLE=document.getElementById('data').textContent.trim();
+const hoy=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+let DB,fails,Q;
+
+function load(txt){const o=JSON.parse(txt);if(o&&Array.isArray(o.sesiones))o.items=o.sesiones.flatMap(x=>(x.items||[]).map(i=>Array.isArray(i)?{asignatura:x.asignatura,fecha:x.fecha,tema:x.tema,clave:i[0],valor:i.slice(1)}:{asignatura:x.asignatura,fecha:x.fecha,tema:x.tema,...i}));if(!o||!Array.isArray(o.items))throw new Error('Falta la lista "items".');
+ o.items.forEach((it,i)=>{if(!it.clave||!it.valor)throw new Error('Elemento '+(i+1)+': faltan "clave" o "valor".');
+  if(!Array.isArray(it.valor))it.valor=[String(it.valor)];it.valor=it.valor.map(String);it.asignatura=it.asignatura||'General';it.id=it.asignatura+'|'+it.clave});
+ return o}
+try{DB=load(ls.get('db3')||SAMPLE)}catch(e){DB=load(SAMPLE)}
+try{fails=new Set(JSON.parse(ls.get('fails')||'[]'))}catch(e){fails=new Set()}
+const saveFails=()=>ls.set('fails',JSON.stringify([...fails]));
+
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,'').replace(/\s+/g,' ').trim();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function lev(a,b){const m=[...Array(a.length+1)].map((_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)m[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+const matches=(u,v)=>{u=norm(u);v=norm(v);return u===v||(v.length>6&&lev(u,v)<=1)};
+const toks=s=>norm(s).split(' ').filter(w=>w&&!['el','la','los','las','un','una'].includes(w));
+function equiv(a,b){const x=toks(a),y=toks(b);if(!x.length||!y.length)return false;const sx=x.join(' '),sy=y.join(' ');if(sx===sy)return true;if(sx.length>6&&sy.length>6&&lev(sx,sy)<=1)return true;
+ const [c,l]=x.length<=y.length?[x,y]:[y,x];for(let i=0;i+c.length<=l.length;i++)if(c.every((w,k)=>l[i+k]===w))return true;return false}
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+
+function refresh(){
+ const asigs=[...new Set(DB.items.map(i=>i.asignatura))];
+ $('asig').innerHTML=asigs.map(a=>'<option>'+esc(a)+'</option>').join('');
+ $('info').textContent=DB.items.length+' claves · '+asigs.length+' asignaturas · '+fails.size+' falladas';
+ $('json').value=JSON.stringify({items:DB.items.map(({id,...r})=>r)},null,1);
+ $('dia').value=$('dia').value||hoy;buildTemas();
+}
+function ui(){const m=$('modo').value;$('boxAsig').classList.toggle('hide',m!=='asig');$('boxDia').classList.toggle('hide',m!=='dia'&&m!=='mixto');$('boxN').classList.toggle('hide',$('tipo').value==='abierta');buildTemas()}
+function buildTemas(){const m=$('modo').value,a=$('asig').value,sh=m==='general'||m==='asig'||m==='mixto';$('boxTemas').classList.toggle('hide',!sh);if(!sh){updCount();return}
+ const L=DB.items.filter(i=>m!=='asig'||i.asignatura===a),ts=[...new Set(L.map(i=>i.tema||'Sin tema'))];
+ $('temas').innerHTML=ts.map(t=>'<label class="chip"><input type="checkbox" checked value="'+esc(t).replace(/"/g,'&quot;')+'"> '+esc(t)+' <small>('+L.filter(i=>(i.tema||'Sin tema')===t).length+')</small></label>').join('');updCount()}
+const setT=v=>e=>{e.preventDefault();document.querySelectorAll('#temas input').forEach(x=>x.checked=v);updCount()};$('tAll').onclick=setT(true);$('tNone').onclick=setT(false);
+function getPool(){const m=$('modo').value;let p=DB.items;if(m==='asig')p=p.filter(i=>i.asignatura===$('asig').value);if(m==='dia')p=p.filter(i=>i.fecha===$('dia').value);if(m==='fallos')p=p.filter(i=>fails.has(i.id));if(!$('boxTemas').classList.contains('hide')){const sel=[...document.querySelectorAll('#temas input:checked')].map(x=>x.value);p=p.filter(i=>sel.includes(i.tema||'Sin tema'))}return p}
+function updCount(){const n=getPool().length,t=DB.items.length;$('cnt').textContent=n+(n===1?' pregunta seleccionada':' preguntas seleccionadas')+(n<t?' (de '+t+' en total)':'')}
+$('setup').addEventListener('change',updCount);
+['modo','tipo'].forEach(i=>$(i).onchange=ui);$('asig').onchange=buildTemas;
+
+function show(id){['setup','quiz','end'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+
+$('go').onclick=()=>{
+ const m=$('modo').value,dia=$('dia').value;let pool=DB.items;
+ if(m==='asig')pool=pool.filter(i=>i.asignatura===$('asig').value);
+ if(m==='dia')pool=pool.filter(i=>i.fecha===dia);
+ if(m==='fallos')pool=pool.filter(i=>fails.has(i.id));
+ if(!$('boxTemas').classList.contains('hide')){const sel=[...document.querySelectorAll('#temas input:checked')].map(x=>x.value);pool=pool.filter(i=>sel.includes(i.tema||'Sin tema'))}
+ if(!pool.length){$('msg').textContent=m==='fallos'?'No tienes respuestas falladas pendientes. 🎉':'No hay claves para esa selección.';return}
+ $('msg').textContent='';
+ Q={m,dia,pool,tipo:$('tipo').value==='vf'?'test':$('tipo').value,vf:$('tipo').value==='vf',n:Math.max(2,Math.min(12,+$('nopc').value||4)),deck:shuffle(pool),ok:0,ko:0,total:pool.length,last:null};
+ show('quiz');next();
+};
+
+function pick(){
+ if(Q.m==='mixto'){const w=Q.pool.map(i=>i.fecha===Q.dia?4:1);let c=Q.pool.filter(i=>i!==Q.last);const ws=c.map(i=>i.fecha===Q.dia?4:1);
+  if(!c.length)c=Q.pool,ws.splice(0,ws.length,...w);let r=Math.random()*ws.reduce((a,b)=>a+b,0);
+  for(let k=0;k<c.length;k++){r-=ws[k];if(r<=0)return c[k]}return c[c.length-1]}
+ return Q.deck.pop();
+}
+function next(){
+ const it=pick();
+ if(!it)return finish();
+ Q.cur=it;Q.last=it;Q.done=false;$('vfBox').classList.add('hide');
+ $('fb').className='fb hide';$('next').classList.add('hide');
+ $('clave').textContent=it.clave;
+ $('qinfo').textContent=(it.tema||it.asignatura)+(it.fecha?' · '+it.fecha:'');
+ const hecho=Q.ok+Q.ko;
+ $('score').textContent='✓ '+Q.ok+'  ✗ '+Q.ko;
+ $('prog').style.width=(Q.m==='mixto'?0:hecho/Q.total*100)+'%';
+ if(Q.tipo==='test'){
+  $('openBox').classList.add('hide');
+  const good=it.valor[Math.random()*it.valor.length|0],bad=[...it.valor],ok=o=>o!==it&&o.clave!==it.clave&&!(it.grupo&&o.grupo===it.grupo);
+  const cand=[...(it.distractores||[]),...shuffle(DB.items.filter(o=>ok(o)&&o.tema&&o.tema===it.tema).flatMap(o=>o.valor)),...shuffle(DB.items.filter(o=>ok(o)&&o.asignatura===it.asignatura).flatMap(o=>o.valor)),...shuffle(DB.items.filter(o=>ok(o)&&o.asignatura!==it.asignatura).flatMap(o=>o.valor))];
+  const opts=[good];for(const c of cand){if(opts.length>=Q.n)break;if(!bad.some(b=>equiv(b,c))){bad.push(c);opts.push(c)}}
+  $('opts').innerHTML='';
+  if(Q.vf){Q.seq=shuffle(opts);Q.pos=0;vfShow();return}
+  shuffle(opts).forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(o,matches(o,good)&&it.valor.some(v=>matches(o,v)),b);$('opts').appendChild(b)});
+ }else{
+  $('opts').innerHTML='';$('openBox').classList.remove('hide');$('resp').value='';$('resp').disabled=false;$('check').disabled=false;$('resp').focus();
+ }
+}
+function vfShow(){$('vfBox').classList.remove('hide');$('vfCard').className='vfc';$('vfCard').textContent=Q.seq[Q.pos];$('vfN').textContent='Opción '+(Q.pos+1)+' de '+Q.seq.length+' · ← falso · verdadero →';$('vfYes').disabled=$('vfNo').disabled=false}
+function vfAns(yes){if(Q.done)return;const o=Q.seq[Q.pos],good=Q.cur.valor.some(v=>matches(o,v));
+ if(!good&&!yes){Q.pos++;vfShow();return}
+ $('vfCard').classList.add(good===yes?'ok':'ko');$('vfYes').disabled=$('vfNo').disabled=true;answer(o,good&&yes)}
+$('vfYes').onclick=()=>vfAns(true);$('vfNo').onclick=()=>vfAns(false);
+document.addEventListener('keydown',e=>{if(Q&&Q.vf&&!Q.done&&!$('quiz').classList.contains('hide')){if(e.key==='ArrowLeft')vfAns(false);if(e.key==='ArrowRight')vfAns(true)}});
+function answer(u,right,btn){
+ if(Q.done)return;Q.done=true;const it=Q.cur;
+ if(right){Q.ok++;fails.delete(it.id)}else{Q.ko++;fails.add(it.id)}saveFails();
+ if(Q.tipo==='test'){[...$('opts').children].forEach(b=>{b.disabled=true;if(it.valor.some(v=>matches(b.textContent,v)))b.classList.add('ok');else if(b===btn)b.classList.add('ko')})}
+ else{$('resp').disabled=true;$('check').disabled=true}
+ $('fb').className='fb '+(right?'ok':'ko');
+ $('fb').innerHTML=(right?'¡Correcto! ':'Incorrecto. ')+'Respuesta'+(it.valor.length>1?'s válidas':'')+': <b>'+it.valor.map(esc).join(' · ')+'</b>';
+ $('score').textContent='✓ '+Q.ok+'  ✗ '+Q.ko;
+ $('next').classList.remove('hide');$('next').focus();
+}
+$('check').onclick=()=>{if(Q.done)return;const u=$('resp').value.trim();if(!u)return;
+ const parts=u.split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+ answer(u,parts.length>0&&parts.every(p=>Q.cur.valor.some(v=>matches(p,v))))};
+$('resp').onkeydown=e=>{if(e.key==='Enter')$('check').click()};
+$('next').onclick=next;
+$('stop').onclick=finish;
+
+function finish(){
+ const t=Q.ok+Q.ko;show('end');
+ $('endT').textContent=t?(Q.ok===t?'¡Perfecto! 🎉':'Repaso terminado'):'Repaso terminado';
+ $('endP').textContent=t?'Has acertado '+Q.ok+' de '+t+' ('+Math.round(Q.ok/t*100)+' %). Te quedan '+fails.size+' claves por repasar en el modo de fallos.':'No has respondido ninguna pregunta.';
+}
+$('back').onclick=()=>{refresh();show('setup')};
+
+$('save').onclick=()=>{try{DB=load($('json').value);ls.set('db3',$('json').value);$('jmsg').textContent='Guardado: '+DB.items.length+' claves.';refresh()}catch(e){$('jmsg').textContent='JSON no válido: '+e.message}};
+$('reset').onclick=()=>{DB=load(SAMPLE);ls.set('db3',SAMPLE);fails.clear();saveFails();$('jmsg').textContent='Ejemplo restaurado.';refresh()};
+$('dup').onclick=()=>{const it=DB.items,out=[];for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const a=it[i],b=it[j];if(a.clave===b.clave||(a.grupo&&a.grupo===b.grupo))continue;const h=a.valor.find(x=>b.valor.some(y=>equiv(x,y)));if(h)out.push('· «'+a.clave+'» ↔ «'+b.clave+'»: '+h)}
+ $('jmsg').textContent=out.length?out.length+' solapes (si son la misma idea, dales el mismo "grupo" o cambia las respuestas):\n'+out.slice(0,40).join('\n')+(out.length>40?'\n…':''):'No hay respuestas equivalentes entre claves distintas.'};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('json').value=r.result;$('save').click()};r.readAsText(f)};
+$('theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
+
+refresh();ui();
+</script>
+</body>
+</html>

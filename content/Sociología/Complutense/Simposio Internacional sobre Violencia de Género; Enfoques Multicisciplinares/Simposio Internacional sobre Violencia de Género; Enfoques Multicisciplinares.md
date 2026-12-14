@@ -9,7 +9,7 @@
 	5. Visión estadocéntrica invertida.
 	6. Ya no es el gran hermano, sino agentes independientes (empresas, y nosotros mismos hacia el resto).
 4. Necropolítica.
-5. Dispositivos de poder. (Aquí tenemos todo el saber-poder de Michel Foucault.)
+5. Dispositivos de poder. (Aquí tenemos todo el saber-poder de [[Michel Foucault]].)
 6. No se pueden pensar más allá de lo que presentan los datos.
 7. Lucha semiopolítica.
 	1. Reapropiación simbólica.
